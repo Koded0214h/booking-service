@@ -9,7 +9,8 @@ from app.core.config import settings
 # pool_pre_ping replaces connections that died, e.g. after a database restart.
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 
-SessionLocal = sessionmaker(bind=engine)
+# expire_on_commit=False: objects stay readable after commit without a new query.
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 class Base(DeclarativeBase):
