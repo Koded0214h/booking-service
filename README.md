@@ -133,11 +133,41 @@ The concurrency test releases 10 requests for the same seat at once and repeats 
 
 PostgreSQL is the source of truth because it already provides transactions, row locks and unique constraints, so a separate lock service such as Redis was not needed. A seat's status is worked out from whether a booking exists rather than stored, so the two can never disagree. I used synchronous SQLAlchemy because it is simpler to reason about, and FastAPI runs each request in a thread pool while PostgreSQL handles the concurrency. The frontend is a small React app that treats the seat map as a snapshot and always lets the server decide. Three.js loads after the page, so the text and form never wait for the 3D bus.
 
+### At scale
+
+This version serves one trip with 18 seats, so I kept it simple. With many trips and heavy traffic:
+
+**What already holds.** The app keeps no state of its own, so more copies can run behind a load balancer and PostgreSQL still prevents double bookings. Locks are per seat, so a rush on one bus does not slow down another.
+
+**What would strain first, and what I would do:**
+
+| Pressure | Response |
+| --- | --- |
+| Requests waiting for a popular seat each hold a database connection (up to 15 per app process) | Set a short `lock_timeout` so they fail fast and can retry, and put PgBouncer in front of PostgreSQL |
+| Far more people view seats than book them | Cache the seat map for a second or two, or read from replicas. A slightly old map is safe because every booking is still checked on the primary database |
+| A dropped connection leaves a passenger unsure whether they booked | Accept an idempotency key, so a retry returns the original booking instead of a 409 |
+| One person or bot booking every seat | Rate limits, and phone number verification |
+| Buses of different sizes | Replace the fixed 1 to 18 check with each trip's `capacity` |
+
+I would add metrics for lock waits, conflicts and connection use first, then make these changes when the numbers call for them. I would still avoid Redis locks, because a second lock system can disagree with the database.
+
+### Intermediate stops
+
+This is one fixed trip: every passenger books a seat for the whole journey from Lagos to Ibadan. Stops are not built.
+
+To support them, I would number the stops in order and store `from_stop` and `to_stop` on each booking. One seat could then be sold from Lagos to Sagamu and again from Sagamu to Ibadan. `UNIQUE (seat_id)` would be replaced by a PostgreSQL exclusion constraint that rejects overlapping journeys on the same seat:
+
+```sql
+-- needs the btree_gist extension
+EXCLUDE USING gist (seat_id WITH =, int4range(from_stop, to_stop) WITH &&)
+```
+
+The row lock would work as it does now, the check after it would look for overlapping journeys, and seat availability would depend on where the passenger gets on and off.
+
 ## With more time
 
-- Give up after a few seconds when a lock is stuck (`lock_timeout`) instead of waiting
 - Booking cancellation, and short holds while a passenger fills in the form
 - Authentication, and an admin view of passengers
-- Multiple trips and buses, with a trip list endpoint
-- Logging and metrics for booking conflicts and lock wait times
-- Proper phone number validation
+- Multiple trips, with an endpoint to list them
+- Live seat updates, so passengers see other bookings without reloading
+- The scaling steps above, starting with `lock_timeout` and metrics
