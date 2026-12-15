@@ -17,6 +17,16 @@ services:
       timeout: 3s
       retries: 15
 
+  # Runs once, creates the tables and seeds the trip, then exits.
+  migrate:
+    build: .
+    command: alembic upgrade head
+    environment:
+      DATABASE_URL: postgresql+psycopg://booking:booking@db:5432/booking
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     build: .
     environment:
@@ -24,8 +34,8 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 2s
