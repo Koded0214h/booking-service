@@ -1,0 +1,178 @@
+:root {
+  --danfo: #ffc20e;
+  --ink: #17201b;
+  --muted: #55625a;
+  --green: #00704a;
+  --road: #edf2ee;
+  --line: #c3cec6;
+  --error: #b3261e;
+  --seat: 56px;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--road);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 "Hanken Grotesk", system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font: 400 clamp(2.75rem, 13vw, 5.25rem)/0.98 "Danfo", Georgia, serif;
+  text-wrap: balance;
+}
+h2 { margin: 0 0 1rem; font-size: 1.5rem; line-height: 1.2; }
+.intro p { max-width: 25rem; margin: 0; }
+.intro .seats-left { margin-top: 0.75rem; font-weight: 700; }
+
+/* The bus, seen from above, front at the top */
+.bus-area { width: fit-content; margin: 0 auto; }
+.legend {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+.legend li { display: flex; align-items: center; gap: 0.5rem; }
+.swatch {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  background: #fff;
+}
+.swatch.booked { background: var(--ink); }
+.swatch.selected { background: var(--green); border-color: var(--green); }
+
+.bus {
+  padding: 0.875rem 2rem 0.625rem;
+  border-radius: 2.75rem 2.75rem 1.125rem 1.125rem;
+  /* The two black danfo stripes, running down each side */
+  background:
+    linear-gradient(90deg,
+      transparent 8px, var(--ink) 8px 11px, transparent 11px 15px, var(--ink) 15px 18px,
+      transparent 18px calc(100% - 18px),
+      var(--ink) calc(100% - 18px) calc(100% - 15px), transparent calc(100% - 15px) calc(100% - 11px),
+      var(--ink) calc(100% - 11px) calc(100% - 8px), transparent calc(100% - 8px))
+    0 4.5rem / 100% calc(100% - 8rem) no-repeat,
+    var(--danfo);
+}
+.windscreen {
+  height: 2.25rem;
+  margin: 0 0 1rem;
+  border-radius: 1.75rem 1.75rem 0.5rem 0.5rem;
+  background: var(--ink);
+}
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, var(--seat));
+  grid-auto-rows: var(--seat);
+  gap: 0.625rem;
+}
+.driver {
+  display: grid;
+  place-items: center;
+  grid-area: 1 / 1;
+  border: 2px dashed var(--ink);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.slogan {
+  margin: 0.75rem 0 0;
+  font: 400 1.875rem/1.1 "Danfo", Georgia, serif;
+  text-align: center;
+}
+
+.seat {
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-bottom-width: 8px; /* the backrest */
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 1.125rem/1 "Hanken Grotesk", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s;
+}
+.seat:hover:enabled { background: #fff3c9; }
+.seat:active:enabled { transform: scale(0.95); }
+.seat[aria-pressed="true"],
+.seat[aria-pressed="true"]:hover {
+  background: var(--green);
+  border-color: #004a31;
+  color: #fff;
+  box-shadow: 0 0 0 3px #fff;
+}
+.seat:disabled { background: var(--ink); color: #9aa59e; cursor: not-allowed; }
+
+/* Booking form, messages and ticket */
+.panel { scroll-margin-top: 1rem; }
+.message { margin: 0; font-weight: 600; }
+.message:not(:empty) + form:not([hidden]) { margin-top: 1rem; }
+.message.error { color: var(--error); }
+
+label { display: block; margin: 0 0 0.375rem; font-weight: 600; }
+input {
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px solid #78857d;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+input::placeholder { color: #6b776f; }
+
+.primary, .secondary {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border: 2px solid var(--green);
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary { background: var(--green); color: #fff; }
+.primary:hover { background: #005a3b; }
+.primary:disabled { opacity: 0.65; cursor: wait; }
+.secondary { background: transparent; color: var(--green); }
+.secondary:hover { background: #dcebe2; }
+
+.ticket { padding: 1.5rem; border-top: 10px solid var(--green); border-radius: 4px 4px 14px 14px; background: #fff; }
+.ticket h2 { overflow-wrap: anywhere; outline: none; }
+.ticket dl { margin: 0 0 1.25rem; }
+.ticket dl div { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.5rem 0; border-top: 1px dashed var(--line); }
+.ticket dt { color: var(--muted); }
+.ticket dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+:is(button, input):focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.seat:focus-visible { outline-color: var(--ink); }
+
+@media (min-width: 50rem) {
+  main {
+    grid-template-columns: minmax(0, 26rem) auto;
+    grid-template-rows: auto 1fr;
+    justify-content: space-between;
+    gap: 2.25rem 4rem;
+    padding-top: 3.5rem;
+  }
+  .bus-area { grid-area: 1 / 2 / span 2; margin: 0; }
+  .panel { max-width: 24rem; }
+}
+@media (max-width: 22rem) { :root { --seat: 48px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

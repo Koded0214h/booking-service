@@ -17,6 +17,12 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
+def test_booking_page_is_served(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Lagos to Ibadan" in response.text
+
+
 def test_all_18_seats_are_returned_and_available(client):
     response = client.get(SEATS_URL)
     assert response.status_code == 200
