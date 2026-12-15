@@ -1,3 +1,12 @@
+# Stage 1: build the React app into plain HTML, CSS and JS files.
+FROM node:24-alpine AS frontend
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend .
+RUN npm run build
+
+# Stage 2: the Python app, which also serves those files.
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -10,6 +19,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+COPY --from=frontend /frontend/dist frontend/dist
 
 RUN useradd --create-home appuser
 USER appuser

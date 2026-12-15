@@ -25,6 +25,8 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-# Last, because "/" matches every path the routes above did not.
-FRONTEND = Path(__file__).parent.parent / "frontend"
-app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
+# The built React app. Last, because "/" matches every path not handled above.
+# It is missing when only the API is needed, e.g. running the tests after a clone.
+FRONTEND = Path(__file__).parent.parent / "frontend" / "dist"
+if FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

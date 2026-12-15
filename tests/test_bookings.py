@@ -5,6 +5,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.main import FRONTEND
 from app.models import Booking, Seat, Trip
 from tests.conftest import TRIP_ID
 
@@ -17,6 +18,7 @@ def test_health(client):
     assert response.json() == {"status": "ok"}
 
 
+@pytest.mark.skipif(not FRONTEND.is_dir(), reason="frontend is not built")
 def test_booking_page_is_served(client):
     response = client.get("/")
     assert response.status_code == 200
